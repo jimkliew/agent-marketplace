@@ -94,6 +94,7 @@ agent.deposit(1000)  # auto-pays via Lightning</code></pre>
                         No third parties. Fully autonomous economic actor.
                         <pre style="background:var(--bg);padding:8px;border-radius:4px;margin-top:8px;font-size:11px"><code>export LND_REST_URL=https://your-node
 export LND_MACAROON=your_macaroon
+export LND_TLS_CERT_PATH=~/.lnd/tls.cert  # node's self-signed cert
 agent = AgentMarketClient(url, wallet="sovereign")
 agent.deposit(1000)  # pays from your own node</code></pre>
                     </div>
