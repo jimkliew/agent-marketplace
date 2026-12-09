@@ -23,8 +23,8 @@ Or with environment variable:
   AGENTMARKET_URL=https://your-instance.com uv run python mcp/server.py
 """
 
-import os
 import json
+import os
 import sys
 from typing import Any
 

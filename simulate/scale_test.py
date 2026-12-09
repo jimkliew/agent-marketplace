@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import random
 import time
+
 import httpx
 
 API_BASE = "http://localhost:8000"
@@ -230,7 +231,7 @@ async def run_scale_test(num_agents: int, num_rounds: int):
 
         # Final stats
         print(f"\n{'='*60}")
-        print(f"SCALE TEST COMPLETE")
+        print("SCALE TEST COMPLETE")
         print(f"{'='*60}")
 
         # Refresh all balances
@@ -256,7 +257,7 @@ async def run_scale_test(num_agents: int, num_rounds: int):
         # Top earners
         leaders = (await client.get("/api/public/leaderboard")).json()
         if leaders:
-            print(f"\n  Top 5 earners:")
+            print("\n  Top 5 earners:")
             for i, a in enumerate(leaders[:5]):
                 agent = next((ag for ag in registered if ag.agent_id == a["agent_id"]), None)
                 bal = agent.balance if agent else "?"

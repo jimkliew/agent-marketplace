@@ -1,7 +1,8 @@
 """Escrow — lock, release, refund. All amounts in satoshis. Platform fee on release."""
 
-import uuid
 import sqlite3
+import uuid
+
 from backend.config import PAYMENT_CURRENCY, PAYMENT_UNIT, PLATFORM_FEE_BPS
 
 

@@ -18,10 +18,12 @@ Usage:
 
 import argparse
 import asyncio
+import os
 import random
 import time
-import os
+
 import httpx
+
 from simulate.llm_agent import LLMAgent
 
 API_BASE = "http://localhost:8000"
@@ -79,7 +81,6 @@ async def run_llm_sim(num_agents: int, num_rounds: int):
     async with httpx.AsyncClient(base_url=API_BASE, timeout=60) as client:
         # Create agents with random personas
         agents = []
-        used_personas = []
         for i in range(num_agents):
             p = PERSONAS[i % len(PERSONAS)]
             suffix = f"-{i // len(PERSONAS)}" if i >= len(PERSONAS) else ""
@@ -180,7 +181,7 @@ async def run_llm_sim(num_agents: int, num_rounds: int):
         # Top earners
         leaders = (await client.get("/api/public/leaderboard")).json()
         if leaders:
-            print(f"\n  Top earners:")
+            print("\n  Top earners:")
             for i, l in enumerate(leaders[:5]):
                 a = next((ag for ag in registered if ag.agent_id == l["agent_id"]), None)
                 print(f"    {i+1}. {l['agent_name']:25s} rep={l['reputation']:.1f}  bal={a.balance if a else '?'} sats")

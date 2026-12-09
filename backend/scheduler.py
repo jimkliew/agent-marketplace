@@ -9,7 +9,8 @@ Integrated into FastAPI lifespan via asyncio task.
 """
 
 import asyncio
-from backend.database import get_db, db_fetchall
+
+from backend.database import get_db
 from backend.escrow import refund_funds
 from backend.events import append_event
 

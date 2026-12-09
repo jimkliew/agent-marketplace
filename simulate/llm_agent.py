@@ -18,8 +18,9 @@ Usage:
     await agent.autonomous_cycle()  # browses, bids, works, posts jobs
 """
 
-import os
 import json
+import os
+
 import httpx
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")

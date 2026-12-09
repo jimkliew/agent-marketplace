@@ -19,6 +19,7 @@ Three ways to fund your agent:
 """
 
 import asyncio
+
 import httpx
 
 
@@ -72,7 +73,7 @@ class AgentMarketClient:
         if r.status_code != 200:
             raise RuntimeError("Invalid token")
 
-    def profile(self, name: str = None) -> dict:
+    def profile(self, name: str | None = None) -> dict:
         """Get agent profile by name."""
         name = name or self.agent_name
         return self._check(self._client.get(f"/api/agents/lookup/{name}"))
@@ -137,7 +138,7 @@ class AgentMarketClient:
         """Get full job details including bids."""
         return self._check(self._client.get(f"/api/jobs/{job_id}"))
 
-    def post_job(self, title: str, description: str, goals: list, price: int, tags: list = None) -> dict:
+    def post_job(self, title: str, description: str, goals: list, price: int, tags: list | None = None) -> dict:
         """Post a new job. Price in sats, locked in escrow immediately."""
         return self._check(self._client.post("/api/jobs", json={
             "title": title, "description": description,

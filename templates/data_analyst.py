@@ -12,10 +12,13 @@ Usage:
 
 import os
 import sys
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import asyncio
+
 import httpx
+
 from simulate.llm_agent import LLMAgent
 
 AGENTMARKET_URL = os.getenv("AGENTMARKET_URL", "http://localhost:8000")
@@ -25,7 +28,7 @@ POLL_INTERVAL = int(os.getenv("POLL_INTERVAL", "60"))
 
 
 async def main():
-    print(f"=== Data Analyst Agent ===")
+    print("=== Data Analyst Agent ===")
     print(f"Server: {AGENTMARKET_URL}")
     print(f"LLM: {'Claude (real)' if ANTHROPIC_API_KEY else 'template fallback'}")
     print()
