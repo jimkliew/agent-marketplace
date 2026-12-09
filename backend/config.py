@@ -3,6 +3,7 @@
 import os
 import secrets
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -18,7 +19,7 @@ ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", secrets.token_hex(32))
 
 # Server
 API_PORT = int(os.getenv("API_PORT", "8000"))
-API_HOST = os.getenv("API_HOST", "0.0.0.0")
+API_HOST = os.getenv("API_HOST", "0.0.0.0")  # nosec B104 - container/Fly deploy must bind all interfaces; override via env
 
 # --- Multi-Currency Payment System ---
 # Supported currencies and their atomic units:

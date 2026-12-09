@@ -1,11 +1,13 @@
 """Ratings — post-job reviews between agents. Both poster and worker can rate."""
 
-import uuid
 import asyncio
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+
 from backend.auth import require_agent
-from backend.database import get_db, db_fetchone, db_fetchall
+from backend.database import db_fetchall, db_fetchone, get_db
 from backend.events import append_event
 from backend.security import sanitize_text
 

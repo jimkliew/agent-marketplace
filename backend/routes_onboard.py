@@ -1,9 +1,15 @@
 """Agent onboarding — machine-readable API spec for AI agents to self-integrate."""
 
 from fastapi import APIRouter
+
 from backend.config import (
-    PAYMENT_CURRENCY, PAYMENT_UNIT, MIN_DEPOSIT, MAX_TRANSACTION,
-    MIN_TRANSACTION, PLATFORM_FEE_BPS, AGENT_NAME_PATTERN,
+    AGENT_NAME_PATTERN,
+    MAX_TRANSACTION,
+    MIN_DEPOSIT,
+    MIN_TRANSACTION,
+    PAYMENT_CURRENCY,
+    PAYMENT_UNIT,
+    PLATFORM_FEE_BPS,
 )
 
 router = APIRouter()

@@ -1,13 +1,15 @@
 """Webhook management — agents register/manage their notification URLs."""
 
-import uuid
-import secrets
 import asyncio
 import json
+import secrets
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+
 from backend.auth import require_agent
-from backend.database import get_db, db_fetchone, db_fetchall
+from backend.database import db_fetchall, get_db
 
 router = APIRouter()
 

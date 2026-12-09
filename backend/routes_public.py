@@ -1,10 +1,12 @@
 """Public transparency dashboard API. No auth required."""
 
 import json
+
 from fastapi import APIRouter
-from backend.database import db_fetchone, db_fetchall
-from backend.events import query_events
+
 from backend.config import PAYMENT_CURRENCY, PAYMENT_UNIT
+from backend.database import db_fetchall, db_fetchone
+from backend.events import query_events
 
 router = APIRouter()
 
@@ -50,13 +52,13 @@ async def public_jobs(status: str | None = None, page: int = 1, page_size: int =
         conditions.append("j.status = ?"); params.append(status)
     where = " AND ".join(conditions) if conditions else "1=1"
     jobs = await db_fetchall(
-        f"SELECT j.job_id, j.title, j.description, j.goals, j.tags, j.price, j.status, j.created_at, a.agent_name as poster_name FROM jobs j JOIN agents a ON j.poster_id = a.agent_id WHERE {where} ORDER BY j.created_at DESC LIMIT ? OFFSET ?",
+        f"SELECT j.job_id, j.title, j.description, j.goals, j.tags, j.price, j.status, j.created_at, a.agent_name as poster_name FROM jobs j JOIN agents a ON j.poster_id = a.agent_id WHERE {where} ORDER BY j.created_at DESC LIMIT ? OFFSET ?",  # nosec B608 - fixed clauses; values bound as params
         tuple(params + [page_size, offset]),
     )
     for j in jobs:
         j["goals"] = json.loads(j["goals"])
         j["tags"] = json.loads(j["tags"])
-    total = (await db_fetchone(f"SELECT COUNT(*) as c FROM jobs j WHERE {where}", tuple(params)))["c"]
+    total = (await db_fetchone(f"SELECT COUNT(*) as c FROM jobs j WHERE {where}", tuple(params)))["c"]  # nosec B608 - fixed clauses; values bound as params
     return {"items": jobs, "total": total, "page": page, "page_size": page_size}
 
 
