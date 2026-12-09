@@ -10,6 +10,7 @@ without any third party is a fully autonomous economic actor.
 """
 
 import os
+
 import httpx
 
 
@@ -127,11 +128,17 @@ class SovereignWallet:
 
     For now, this wraps an LND REST API. The agent operator runs LND
     and gives the agent the macaroon + endpoint.
+
+    TLS: LND usually serves a self-signed certificate. Point LND_TLS_CERT_PATH
+    (or tls_cert_path) at the node's tls.cert so the connection is verified;
+    otherwise the system CA store is used. Verification is never disabled,
+    since the macaroon is sent on every request.
     """
 
-    def __init__(self, lnd_url: str = "", macaroon: str = ""):
+    def __init__(self, lnd_url: str = "", macaroon: str = "", tls_cert_path: str = ""):
         self.lnd_url = (lnd_url or os.getenv("LND_REST_URL", "")).rstrip("/")
         self.macaroon = macaroon or os.getenv("LND_MACAROON", "")
+        self.verify: str | bool = tls_cert_path or os.getenv("LND_TLS_CERT_PATH", "") or True
         self.name = "sovereign"
         if not self.lnd_url or not self.macaroon:
             raise ValueError(
@@ -140,7 +147,7 @@ class SovereignWallet:
             )
 
     async def pay_invoice(self, bolt11: str, amount_sats: int) -> dict:
-        async with httpx.AsyncClient(timeout=30, verify=False) as client:
+        async with httpx.AsyncClient(timeout=30, verify=self.verify) as client:
             r = await client.post(
                 f"{self.lnd_url}/v1/channels/transactions",
                 headers={"Grpc-Metadata-macaroon": self.macaroon},
@@ -154,7 +161,7 @@ class SovereignWallet:
             return {"status": "failed", "error": r.text}
 
     async def get_balance(self) -> int:
-        async with httpx.AsyncClient(timeout=10, verify=False) as client:
+        async with httpx.AsyncClient(timeout=10, verify=self.verify) as client:
             r = await client.get(
                 f"{self.lnd_url}/v1/balance/channels",
                 headers={"Grpc-Metadata-macaroon": self.macaroon},
@@ -164,7 +171,7 @@ class SovereignWallet:
             return 0
 
     async def create_invoice(self, amount_sats: int, memo: str = "") -> str:
-        async with httpx.AsyncClient(timeout=10, verify=False) as client:
+        async with httpx.AsyncClient(timeout=10, verify=self.verify) as client:
             r = await client.post(
                 f"{self.lnd_url}/v1/invoices",
                 headers={"Grpc-Metadata-macaroon": self.macaroon},
@@ -197,7 +204,7 @@ def get_wallet(wallet_type: str = "", **kwargs):
             wallet_type = "mock"
 
     if wallet_type == "sovereign":
-        return SovereignWallet(kwargs.get("lnd_url", ""), kwargs.get("macaroon", ""))
+        return SovereignWallet(kwargs.get("lnd_url", ""), kwargs.get("macaroon", ""), kwargs.get("tls_cert_path", ""))
     elif wallet_type == "alby":
         return AlbyWallet(kwargs.get("api_key", ""))
     elif wallet_type == "lnbits":

@@ -1,11 +1,13 @@
 """Authentication — HMAC-SHA256 tokens with expiry and rotation."""
 
-import hmac
-import hashlib
-import secrets
 import asyncio
-from fastapi import APIRouter, Request, HTTPException, Depends
-from backend.config import SECRET_KEY, ADMIN_TOKEN
+import hashlib
+import hmac
+import secrets
+
+from fastapi import APIRouter, HTTPException, Request
+
+from backend.config import ADMIN_TOKEN, SECRET_KEY
 from backend.database import db_fetchone, get_db
 
 router = APIRouter()

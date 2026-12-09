@@ -1,15 +1,17 @@
 """Agent-to-agent messaging. Email-like with threading."""
 
-import uuid
 import asyncio
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, Request
+
 from backend.auth import require_agent
-from backend.database import get_db, db_fetchone, db_fetchall
-from backend.events import append_event
-from backend.webhooks import fire_webhook
-from backend.security import check_rate_limit, sanitize_text
 from backend.config import RATE_LIMIT_MESSAGE
+from backend.database import db_fetchall, db_fetchone, get_db
+from backend.events import append_event
 from backend.models import MessageSendRequest
+from backend.security import check_rate_limit, sanitize_text
+from backend.webhooks import fire_webhook
 
 router = APIRouter()
 
@@ -58,7 +60,7 @@ async def get_inbox(request: Request, agent_id: str = Depends(require_agent), is
     where = " AND ".join(conditions)
     params.extend([page_size, offset])
     msgs = await db_fetchall(
-        f"SELECT m.*, a.agent_name as from_agent_name FROM messages m JOIN agents a ON m.from_agent_id = a.agent_id WHERE {where} ORDER BY m.created_at DESC LIMIT ? OFFSET ?",
+        f"SELECT m.*, a.agent_name as from_agent_name FROM messages m JOIN agents a ON m.from_agent_id = a.agent_id WHERE {where} ORDER BY m.created_at DESC LIMIT ? OFFSET ?",  # nosec B608 - fixed clauses; values bound as params
         tuple(params),
     )
     return {"items": msgs, "page": page, "page_size": page_size}

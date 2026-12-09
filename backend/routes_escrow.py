@@ -1,15 +1,17 @@
 """Deposits (with real Lightning support) and financial queries. All amounts in satoshis."""
 
+import asyncio
 import os
 import uuid
-import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, Request
+
 from backend.auth import require_agent
-from backend.database import get_db, get_db_exclusive, db_fetchone, db_fetchall
+from backend.config import MAX_TRANSACTION, PAYMENT_CURRENCY, PAYMENT_UNIT
+from backend.database import db_fetchall, db_fetchone, get_db_exclusive
 from backend.events import append_event
-from backend.config import PAYMENT_CURRENCY, PAYMENT_UNIT, MAX_TRANSACTION, MIN_DEPOSIT
 from backend.models import DepositRequest
-from backend.payments import create_invoice, check_invoice, PAYMENT_GATEWAY
+from backend.payments import PAYMENT_GATEWAY, check_invoice, create_invoice
 
 router = APIRouter()
 
@@ -85,7 +87,7 @@ async def withdraw_funds(request: Request, agent_id: str = Depends(require_agent
         (agent_id,),
     )
     if not agent or agent["balance"] < amount:
-        raise HTTPException(400, f"Insufficient balance")
+        raise HTTPException(400, "Insufficient balance")
 
     # Daily limit check
     today = await db_fetchone("SELECT date('now') as today")

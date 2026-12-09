@@ -10,13 +10,15 @@ Agents register a URL and get POST requests when events happen:
 Each webhook is signed with HMAC-SHA256 so agents can verify authenticity.
 """
 
-import hmac
+import asyncio
 import hashlib
+import hmac
 import json
 import uuid
-import asyncio
+
 import httpx
-from backend.database import get_db, db_fetchall
+
+from backend.database import db_fetchall, get_db
 
 
 async def get_agent_webhooks(agent_id: str) -> list[dict]:

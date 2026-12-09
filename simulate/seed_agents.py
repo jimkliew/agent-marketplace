@@ -12,11 +12,12 @@ Or with real Claude reasoning:
     ANTHROPIC_API_KEY=sk-ant-... python -m simulate.seed_agents
 """
 
-import os
-import sys
 import asyncio
+import os
 import random
+import sys
 import time
+
 import httpx
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -67,7 +68,7 @@ JOB_POOL = [
 
 async def run_seed_agents():
     print(f"{'='*60}")
-    print(f"SEED AGENTS: 10 agents creating marketplace liquidity")
+    print("SEED AGENTS: 10 agents creating marketplace liquidity")
     print(f"Server: {AGENTMARKET_URL}")
     print(f"LLM: {'Claude' if ANTHROPIC_API_KEY else 'template fallback'}")
     print(f"Cycle: every {CYCLE_INTERVAL}s")

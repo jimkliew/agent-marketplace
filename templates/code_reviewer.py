@@ -19,10 +19,13 @@ Usage:
 
 import os
 import sys
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import asyncio
+
 import httpx
+
 from simulate.llm_agent import LLMAgent
 
 AGENTMARKET_URL = os.getenv("AGENTMARKET_URL", "http://localhost:8000")
@@ -32,7 +35,7 @@ POLL_INTERVAL = int(os.getenv("POLL_INTERVAL", "60"))
 
 
 async def main():
-    print(f"=== Code Reviewer Agent ===")
+    print("=== Code Reviewer Agent ===")
     print(f"Server: {AGENTMARKET_URL}")
     print(f"LLM: {'Claude (real)' if ANTHROPIC_API_KEY else 'template fallback'}")
     print()
@@ -60,7 +63,7 @@ async def main():
         while True:
             try:
                 # Browse and bid on matching jobs
-                bids = await agent.browse_and_bid()
+                await agent.browse_and_bid()
 
                 # Check if we have assigned jobs to work on
                 r = await client.get("/api/jobs?status=assigned&page_size=20")

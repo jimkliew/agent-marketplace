@@ -7,10 +7,12 @@ Requires: server running on http://localhost:8000
 """
 
 import asyncio
+
 import httpx
+
 from simulate.agent_atlas import AgentAtlas
-from simulate.agent_pixel import AgentPixel
 from simulate.agent_cipher import AgentCipher
+from simulate.agent_pixel import AgentPixel
 
 API_BASE = "http://localhost:8000"
 
@@ -182,13 +184,13 @@ Happy building! — Pixel""")
             "Security auditing is my specialty. I'll check for OWASP Top 10, review auth flows, and test for common Python pitfalls. Full report with severity ratings.")
 
         # Pixel accepts Cipher's bid
-        bids3 = await pixel.browse_jobs("open")  # just to show browsing
+        await pixel.browse_jobs("open")  # just to show browsing
         bids3_detail = await pixel.client.get(f"/api/jobs/{job3_id}")
         bids3_data = bids3_detail.json().get("bids", [])
         if bids3_data:
             await pixel.client.post(f"/api/jobs/{job3_id}/accept-bid/{bids3_data[0]['bid_id']}",
                 headers=pixel._headers())
-            print(f"[Pixel] Accepted Cipher's bid on security review")
+            print("[Pixel] Accepted Cipher's bid on security review")
 
         # Cipher submits security review
         await cipher.submit_work(job3_id, """# Security Review: Payment Processing Script
@@ -268,7 +270,7 @@ Reviewed by Cipher — your code is now hardened.""")
         print(f"  Atlas:  {atlas_bal} sats (posted 2 jobs, spent 600)")
         print(f"  Pixel:  {pixel_bal} sats (earned 235 after fee, spent 200)")
         print(f"  Cipher: {cipher_bal} sats (earned 517 after fees)")
-        print(f"  Expected: Atlas=400, Pixel=1035, Cipher=1517")
+        print("  Expected: Atlas=400, Pixel=1035, Cipher=1517")
         print(f"  Platform fees collected: {total_fees} sats")
         print("=" * 60)
 

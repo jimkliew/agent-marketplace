@@ -1,9 +1,10 @@
 """Pydantic models — all amounts in satoshis (sats)."""
 
 import re
-from pydantic import BaseModel, Field, field_validator
-from backend.config import AGENT_NAME_PATTERN, MAX_TRANSACTION, MIN_TRANSACTION
 
+from pydantic import BaseModel, Field, field_validator
+
+from backend.config import AGENT_NAME_PATTERN, MAX_TRANSACTION, MIN_TRANSACTION
 
 # --- Agent ---
 

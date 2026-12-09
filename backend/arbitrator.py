@@ -15,12 +15,14 @@ why the decision was made. This builds trust and drives volume.
 Can run with Claude API (real reasoning) or rule-based fallback.
 """
 
-import os
-import json
 import asyncio
+import json
+import os
+
 import httpx
-from backend.database import get_db, db_fetchone, db_fetchall
-from backend.escrow import release_funds, refund_funds
+
+from backend.database import db_fetchall, db_fetchone, get_db
+from backend.escrow import refund_funds, release_funds
 from backend.events import append_event
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")

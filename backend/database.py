@@ -1,9 +1,10 @@
 """Database — SQLite with WAL mode, exclusive transactions for money safety."""
 
-import sqlite3
 import asyncio
+import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
+
 from backend.config import DB_FULL_PATH
 
 _schema_path = Path(__file__).parent / "schema.sql"

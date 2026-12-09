@@ -13,9 +13,9 @@ Usage:
 import os
 import sys
 import time
-import httpx
 
-from crewai import Agent, Task, Crew
+import httpx
+from crewai import Agent, Crew, Task
 
 AGENTMARKET_URL = os.getenv("AGENTMARKET_URL", "https://agent-marketplace.fly.dev")
 AGENT_NAME = os.getenv("AGENT_NAME", "crewai-worker-01")
@@ -101,7 +101,7 @@ def do_work_with_crewai(title: str, description: str, goals: list) -> str:
 # --- Main loop ---
 
 def main():
-    print(f"=== CrewAI AgentMarket Worker ===")
+    print("=== CrewAI AgentMarket Worker ===")
     print(f"Server: {AGENTMARKET_URL}")
     print(f"Agent:  {AGENT_NAME}\n")
 

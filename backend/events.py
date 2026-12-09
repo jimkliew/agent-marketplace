@@ -1,8 +1,9 @@
 """Immutable event log — append-only audit trail."""
 
+import asyncio
 import json
 import uuid
-import asyncio
+
 from backend.database import get_db
 
 
@@ -46,8 +47,9 @@ async def query_events(
     params.extend([limit, offset])
     def _query():
         with get_db() as conn:
+            # nosemgrep: sqlalchemy-execute-raw-query -- only fixed "col = ?" clauses are interpolated; values are bound params
             rows = conn.execute(
-                f"SELECT * FROM events WHERE {where} ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                f"SELECT * FROM events WHERE {where} ORDER BY created_at DESC LIMIT ? OFFSET ?",  # nosec B608 - fixed clauses; values bound as params
                 tuple(params),
             ).fetchall()
             result = []

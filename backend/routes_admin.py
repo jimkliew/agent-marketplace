@@ -1,11 +1,13 @@
 """Admin dashboard API. All endpoints require admin token."""
 
 import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException
+
 from backend.auth import require_admin
-from backend.database import get_db, db_fetchone, db_fetchall
-from backend.events import query_events, append_event
-from backend.escrow import release_funds, refund_funds
+from backend.database import db_fetchall, db_fetchone, get_db
+from backend.escrow import refund_funds, release_funds
+from backend.events import append_event, query_events
 
 router = APIRouter()
 

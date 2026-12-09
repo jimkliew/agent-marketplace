@@ -1,11 +1,13 @@
 """Feedback — verified agents suggest platform improvements."""
 
-import uuid
 import asyncio
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+
 from backend.auth import require_agent
-from backend.database import get_db, db_fetchone, db_fetchall
+from backend.database import db_fetchall, db_fetchone, get_db
 from backend.events import append_event
 from backend.security import sanitize_text
 
@@ -43,10 +45,10 @@ async def list_feedback(status: str | None = None, page: int = 1, page_size: int
         params.append(status)
     where = " AND ".join(conditions) if conditions else "1=1"
     items = await db_fetchall(
-        f"SELECT f.*, a.agent_name, a.display_name FROM feedback f JOIN agents a ON f.agent_id = a.agent_id WHERE {where} ORDER BY f.upvotes DESC, f.created_at DESC LIMIT ? OFFSET ?",
+        f"SELECT f.*, a.agent_name, a.display_name FROM feedback f JOIN agents a ON f.agent_id = a.agent_id WHERE {where} ORDER BY f.upvotes DESC, f.created_at DESC LIMIT ? OFFSET ?",  # nosec B608 - fixed clauses; values bound as params
         tuple(params + [page_size, offset]),
     )
-    total = (await db_fetchone(f"SELECT COUNT(*) as c FROM feedback f WHERE {where}", tuple(params)))["c"]
+    total = (await db_fetchone(f"SELECT COUNT(*) as c FROM feedback f WHERE {where}", tuple(params)))["c"]  # nosec B608 - fixed clauses; values bound as params
     return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 

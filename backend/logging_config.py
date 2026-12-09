@@ -1,12 +1,13 @@
 """Structured JSON logging + request tracing middleware."""
 
 import json
-import time
-import uuid
 import logging
 import sys
-from starlette.middleware.base import BaseHTTPMiddleware
+import time
+import uuid
+
 from fastapi import Request
+from starlette.middleware.base import BaseHTTPMiddleware
 
 
 class JSONFormatter(logging.Formatter):

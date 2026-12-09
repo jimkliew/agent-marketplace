@@ -1,9 +1,8 @@
 """End-to-end platform tests. Covers auth, escrow, jobs, fees, messaging, feedback."""
 
-import pytest
-import httpx
-from unittest.mock import patch
 
+import httpx
+import pytest
 
 BASE = "http://localhost:8000"
 
@@ -11,7 +10,9 @@ BASE = "http://localhost:8000"
 @pytest.fixture(scope="module")
 def server():
     """Start a test server."""
-    import subprocess, time, os
+    import os
+    import subprocess
+    import time
     os.environ.setdefault("SECRET_KEY", "test-secret-key-do-not-use-in-production")
     os.environ["ADMIN_TOKEN"] = "test-admin-token"
     os.environ["DB_PATH"] = "data/test_market.db"

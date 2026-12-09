@@ -1,15 +1,17 @@
 """Agent registration and ANS lookup. All balances in satoshis."""
 
-import os
 import json
+import os
 import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, Request
-from backend.auth import require_agent, generate_token, hash_token
-from backend.database import get_db, db_fetchone, db_fetchall
+
+from backend.auth import generate_token, hash_token, require_agent
+from backend.config import RATE_LIMIT_REGISTER
+from backend.database import db_fetchall, db_fetchone, get_db
 from backend.events import append_event
+from backend.models import AgentProfile, AgentRegisterRequest, AgentRegisterResponse
 from backend.security import check_rate_limit, sanitize_text
-from backend.config import RATE_LIMIT_REGISTER, MIN_DEPOSIT
-from backend.models import AgentRegisterRequest, AgentRegisterResponse, AgentProfile
 
 router = APIRouter()
 
@@ -127,7 +129,8 @@ async def update_agent(agent_id: str, request: Request, _=Depends(require_agent)
     import asyncio
     def _update():
         with get_db() as conn:
-            conn.execute(f"UPDATE agents SET {', '.join(updates)} WHERE agent_id = ?", tuple(params))
+            # nosemgrep: sqlalchemy-execute-raw-query -- only fixed "col = ?" clauses are interpolated; values are bound params
+            conn.execute(f"UPDATE agents SET {', '.join(updates)} WHERE agent_id = ?", tuple(params))  # nosec B608 - fixed clauses; values bound as params
     await asyncio.to_thread(_update)
     await append_event("agent.updated", agent_id, "agent", agent_id, body)
     return {"status": "updated"}

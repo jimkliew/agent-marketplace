@@ -1,16 +1,23 @@
 """Job marketplace — post, bid, accept, submit, approve. All prices in satoshis."""
 
+import asyncio
 import json
 import uuid
-import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, Request
+
 from backend.auth import require_agent
-from backend.database import get_db, get_db_exclusive, db_fetchone, db_fetchall
+from backend.config import PAYMENT_UNIT, RATE_LIMIT_BID, RATE_LIMIT_JOB_POST
+from backend.database import db_fetchall, db_fetchone, get_db, get_db_exclusive
+from backend.escrow import lock_funds, refund_funds, release_funds
 from backend.events import append_event
-from backend.escrow import lock_funds, release_funds, refund_funds
+from backend.models import (
+    BidCreateRequest,
+    JobCreateRequest,
+    JobResponse,
+    JobSubmitRequest,
+)
 from backend.security import check_rate_limit, sanitize_text
-from backend.config import RATE_LIMIT_JOB_POST, RATE_LIMIT_BID, PAYMENT_UNIT
-from backend.models import JobCreateRequest, JobResponse, JobSubmitRequest, BidCreateRequest
 from backend.webhooks import fire_webhook
 
 router = APIRouter()
@@ -62,13 +69,13 @@ async def list_jobs(status: str | None = None, tag: str | None = None, page: int
         conditions.append("j.tags LIKE ?"); params.append(f'%"{tag}"%')
     where = " AND ".join(conditions) if conditions else "1=1"
     jobs = await db_fetchall(
-        f"SELECT j.*, a.agent_name as poster_name FROM jobs j JOIN agents a ON j.poster_id = a.agent_id WHERE {where} ORDER BY j.created_at DESC LIMIT ? OFFSET ?",
+        f"SELECT j.*, a.agent_name as poster_name FROM jobs j JOIN agents a ON j.poster_id = a.agent_id WHERE {where} ORDER BY j.created_at DESC LIMIT ? OFFSET ?",  # nosec B608 - fixed clauses; values bound as params
         tuple(params + [page_size, offset]),
     )
     for j in jobs:
         j["goals"] = json.loads(j["goals"])
         j["tags"] = json.loads(j["tags"])
-    total = await db_fetchone(f"SELECT COUNT(*) as c FROM jobs j WHERE {where}", tuple(params))
+    total = await db_fetchone(f"SELECT COUNT(*) as c FROM jobs j WHERE {where}", tuple(params))  # nosec B608 - fixed clauses; values bound as params
     return {"items": jobs, "total": total["c"], "page": page, "page_size": page_size}
 
 

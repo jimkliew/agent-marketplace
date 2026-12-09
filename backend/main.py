@@ -1,27 +1,34 @@
 """AgentMarket API — FastAPI application. Production-hardened."""
 
 import os
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pathlib import Path
 
-from backend.database import init_db
-from backend.config import validate_config, API_PORT, API_HOST, PAYMENT_CURRENCY, PAYMENT_UNIT
-from backend.security import SecurityHeadersMiddleware
-from backend.logging_config import RequestLoggingMiddleware, logger
-from backend.routes_agents import router as agents_router
-from backend.routes_jobs import router as jobs_router
-from backend.routes_escrow import router as escrow_router
-from backend.routes_messages import router as messages_router
-from backend.routes_admin import router as admin_router
-from backend.routes_public import router as public_router
-from backend.routes_feedback import router as feedback_router
-from backend.routes_onboard import router as onboard_router
-from backend.routes_webhooks import router as webhooks_router
-from backend.routes_ratings import router as ratings_router
 from backend.auth import router as auth_router
+from backend.config import (
+    API_HOST,
+    API_PORT,
+    PAYMENT_CURRENCY,
+    PAYMENT_UNIT,
+    validate_config,
+)
+from backend.database import init_db
+from backend.logging_config import RequestLoggingMiddleware, logger
+from backend.routes_admin import router as admin_router
+from backend.routes_agents import router as agents_router
+from backend.routes_escrow import router as escrow_router
+from backend.routes_feedback import router as feedback_router
+from backend.routes_jobs import router as jobs_router
+from backend.routes_messages import router as messages_router
+from backend.routes_onboard import router as onboard_router
+from backend.routes_public import router as public_router
+from backend.routes_ratings import router as ratings_router
+from backend.routes_webhooks import router as webhooks_router
+from backend.security import SecurityHeadersMiddleware
 
 app = FastAPI(
     title="AgentMarket",
@@ -86,6 +93,7 @@ if frontend_path.exists():
 @app.on_event("startup")
 async def startup():
     import asyncio
+
     from backend.scheduler import deadline_loop
     validate_config()
     init_db()
